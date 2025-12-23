@@ -1,0 +1,7 @@
+{
+    "topLevel": "set top",
+    "editor.rulers": [8, 24, 32, 48, 56],
+    "workbench.colorCustomizations": {
+        "editorRuler.foreground": "#433d2e"
+    }
+}

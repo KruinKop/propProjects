@@ -37,71 +37,72 @@ OBJ
 
 PUB main | dec, value, i, j, k
 
-    ser.start(115200)
+    ' ser.start(115200)
 
     'Initialising the DMX driver in another cog
     dmx.start
 
 
-    ser.Clear
-    ser.Str(String("Press ENTER to start", ser#NL))
-    ser.CharIn      ' blocks until user presses a key
+    ' ser.Clear
+    ' ser.Str(String("Press ENTER to start", ser#NL))
+    ' ser.CharIn      ' blocks until user presses a key
 
     repeat
 
-        ser.Str(String(ser#NL, ser#NL))
-        ser.Str(String("+++ DMXdriver +++"))
-        ser.Str(String(ser#NL, ser#NL))
-        ser.Str(String("How many fixtures would you like to address? 1-10", ser#NL))
-        dec := ser.DecIn
-        bytefill(@fixtures, 0, dec*FIXTURE_OFFSET) ' Memory should be cleared for the number of requested fixtures
-        repeat k from 0 to dec-1 
-            ser.Str(String(ser#NL))
-            ser.Str(String("What name should the fixture get?", ser#NL))
-            ser.StrInMax(@RGBWdriver,15)
-            ser.Str(String(ser#NL, "address?", ser#NL))
-            value := ser.DecIn
-            byte[@RGBWdriver][F_CHANNEL_ADDRESS + 1] := (value >> 8) & $FF
-            byte[@RGBWdriver][F_CHANNEL_ADDRESS + 2] := value & $FF
-            ser.Str(String(ser#NL, "choose the color in HEX format?", ser#NL))
-            ser.Str(String("#"))
-            value := ser.HexIn
-            byte[@RGBWdriver][F_RGBW_COLOR+3] := value & $FF
-            byte[@RGBWdriver][F_RGBW_COLOR+2] := (value >> 8) & $FF
-            byte[@RGBWdriver][F_RGBW_COLOR+1] := (value >> 16) & $FF
+        ' ser.Str(String(ser#NL, ser#NL))
+        ' ser.Str(String("+++ DMXdriver +++"))
+        ' ser.Str(String(ser#NL, ser#NL))
+        ' ser.Str(String("How many fixtures would you like to address? 1-10", ser#NL))
+        ' dec := ser.DecIn
+        ' bytefill(@fixtures, 0, dec*FIXTURE_OFFSET) ' Memory should be cleared for the number of requested fixtures
+        ' repeat k from 0 to dec-1 
+        '     ser.Str(String(ser#NL))
+        '     ser.Str(String("What name should the fixture get?", ser#NL))
+        '     ser.StrInMax(@RGBWdriver,15)
+        '     ser.Str(String(ser#NL, "address?", ser#NL))
+        '     value := ser.DecIn
+        '     byte[@RGBWdriver][F_CHANNEL_ADDRESS + 1] := (value >> 8) & $FF
+        '     byte[@RGBWdriver][F_CHANNEL_ADDRESS + 2] := value & $FF
+        '     ser.Str(String(ser#NL, "choose the color in HEX format?", ser#NL))
+        '     ser.Str(String("#"))
+        '     value := ser.HexIn
+        '     byte[@RGBWdriver][F_RGBW_COLOR+3] := value & $FF
+        '     byte[@RGBWdriver][F_RGBW_COLOR+2] := (value >> 8) & $FF
+        '     byte[@RGBWdriver][F_RGBW_COLOR+1] := (value >> 16) & $FF
 
-            ser.Str(String(ser#NL, ser#NL))
-            ser.Str(String("Adding fixture #"))
-            ser.dec(k+1)
-            ser.Str(String(", "))
-            ser.Str(@RGBWdriver)
-            ser.Str(String(ser#NL, "with address: "))
-            value := (byte[@RGBWdriver][F_CHANNEL_ADDRESS + 1] << 8) | byte[@RGBWdriver][F_CHANNEL_ADDRESS + 2]
-            ser.dec(value)
-            ser.Str(String(ser#NL, "and RGBW values: "))
-            repeat i from 0 to 3
-                ser.dec(byte[@RGBWdriver][FIXTURE_OFFSET - 3 + i])
-                if i < 3
-                    ser.str(String(","))
+        '     ser.Str(String(ser#NL, ser#NL))
+        '     ser.Str(String("Adding fixture #"))
+        '     ser.dec(k+1)
+        '     ser.Str(String(", "))
+        '     ser.Str(@RGBWdriver)
+        '     ser.Str(String(ser#NL, "with address: "))
+        '     value := (byte[@RGBWdriver][F_CHANNEL_ADDRESS + 1] << 8) | byte[@RGBWdriver][F_CHANNEL_ADDRESS + 2]
+        '     ser.dec(value)
+        '     ser.Str(String(ser#NL, "and RGBW values: "))
+        '     repeat i from 0 to 3
+        '         ser.dec(byte[@RGBWdriver][FIXTURE_OFFSET - 3 + i])
+        '         if i < 3
+        '             ser.str(String(","))
                 
-                'immemdiately putting the channels on the DMX frame
-                dmx.putBuffer(value+i, byte[@RGBWdriver][FIXTURE_OFFSET - 3 + i])
+        '         'immemdiately putting the channels on the DMX frame
+        '         dmx.putBuffer(value+i, byte[@RGBWdriver][FIXTURE_OFFSET - 3 + i])
 
-        dmx.putActive
 
-            'moving the filled template to the right place in memory
-            bytemove(@fixtures+((k-1)*FIXTURE_OFFSET), @RGBWdriver, FIXTURE_OFFSET)
-            ' ser.Str(String(ser#NL))
-            ' repeat i from 0 to DMX_FRAME-1
-            '     ser.str(String("index: "))
-            '     ser.dec(i)
-            '     ser.str(String(" "))
-            '     ser.hex(dmxOut[i], 2)
-            '     ser.Str(String(ser#NL))
+        '     'moving the filled template to the right place in memory
+        '     bytemove(@fixtures+((k-1)*FIXTURE_OFFSET), @RGBWdriver, FIXTURE_OFFSET)
+        '     ' ser.Str(String(ser#NL))
+        '     ' repeat i from 0 to DMX_FRAME-1
+        '     '     ser.str(String("index: "))
+        '     '     ser.dec(i)
+        '     '     ser.str(String(" "))
+        '     '     ser.hex(dmxOut[i], 2)
+        '     '     ser.Str(String(ser#NL))
 
-            ser.Str(String(ser#NL))
+        '     ser.Str(String(ser#NL))
  
-
+        ' dmx.putActive
+        
+        dmx.putReceive
 
 
 
